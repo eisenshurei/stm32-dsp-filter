@@ -15,8 +15,8 @@
  * - Auto-detected 0.96" SSD1306 OLED live telemetry on PB8/PB9 (outside timed window)
  */
 
-#define FW_VER_MAJOR        1u
-#define FW_VER_MINOR        1u
+#define FW_VER_MAJOR        2u
+#define FW_VER_MINOR        0u
 #define UART_BAUDRATE       921600u
 #define RX_RING_SIZE        1024u
 #define RX_RING_MASK        (RX_RING_SIZE - 1u)
@@ -33,6 +33,7 @@ static uint8_t  s_oled_present = 0u;
 static uint32_t s_frame_count  = 0u;
 static uint32_t s_total_sat    = 0u;
 static uint32_t s_last_cycles  = 0u;
+static uint16_t s_last_in_n    = DSP_FRAME_SAMPLES;
 
 static int16_t s_in_pcm[DSP_FRAME_SAMPLES];
 static int16_t s_out_pcm[DSP_FRAME_SAMPLES];
@@ -187,7 +188,8 @@ static void oled_refresh(void)
     snprintf(line, sizeof(line), "M%u:%-13s", (unsigned)s_active_mode, dsp_mode_short_name(s_active_mode));
     oled_draw_line(1u, line);
 
-    uint32_t cyc_per_s = s_last_cycles / DSP_FRAME_SAMPLES;
+    uint32_t denom = (s_last_in_n > 0u) ? (uint32_t)s_last_in_n : (uint32_t)DSP_FRAME_SAMPLES;
+    uint32_t cyc_per_s = s_last_cycles / denom;
     /* 48 kHz @ 72 MHz => 1500 cycles/sample = 100.0% CPU; cpu_x10 = cyc_per_s * 1000 / 1500 = cyc_per_s * 2 / 3 */
     uint32_t cpu_x10 = (cyc_per_s * 2u + 1u) / 3u;
     uint32_t cyc_disp = (cyc_per_s > 99999u) ? 99999u : cyc_per_s;
@@ -233,6 +235,7 @@ static void handle_request(const dsp_req_t *req)
             s_frame_count = 0u;
             s_total_sat   = 0u;
             s_last_cycles = 0u;
+            s_last_in_n   = DSP_FRAME_SAMPLES;
             oled_refresh();
         } else {
             status = 1u;
@@ -246,16 +249,22 @@ static void handle_request(const dsp_req_t *req)
         return;
     }
 
-    if (req->cmd == DSP_CMD_PROC_FRAME && req->len == (uint16_t)(2u + DSP_FRAME_SAMPLES * 2u)) {
+    if (req->cmd == DSP_CMD_PROC_FRAME
+        && req->len >= 4u
+        && req->len <= (uint16_t)(2u + DSP_FRAME_SAMPLES * 2u)
+        && ((req->len & 1u) == 0u)) {
         uint16_t seq = (uint16_t)req->payload[0] | ((uint16_t)req->payload[1] << 8);
-        memcpy(s_in_pcm, &req->payload[2], DSP_FRAME_SAMPLES * sizeof(int16_t));
+        uint16_t n_in = (uint16_t)((req->len - 2u) >> 1);
+        uint16_t n_out = 0u;
+        memcpy(s_in_pcm, &req->payload[2], (size_t)n_in * sizeof(int16_t));
 
         /* Hardware single-cycle timing strictly around DSP kernel (TIM2->TIM3 @ 72 MHz) */
         uint32_t t0 = hw_cycles_now();
-        uint16_t sat_cnt = dsp_kernels_process(s_active_mode, s_in_pcm, s_out_pcm, DSP_FRAME_SAMPLES);
+        uint16_t sat_cnt = dsp_kernels_process_ex(s_active_mode, s_in_pcm, s_out_pcm, n_in, &n_out);
         uint32_t dt = hw_cycles_now() - t0;
 
         s_last_cycles = dt;
+        s_last_in_n   = n_in;
         s_frame_count++;
         s_total_sat += sat_cnt;
 
@@ -269,9 +278,11 @@ static void handle_request(const dsp_req_t *req)
         s_rsp_pay[7] = (uint8_t)((dt >> 24) & 0xFFu);
         s_rsp_pay[8] = (uint8_t)(sat_cnt & 0xFFu);
         s_rsp_pay[9] = (uint8_t)((sat_cnt >> 8) & 0xFFu);
-        memcpy(&s_rsp_pay[10], s_out_pcm, DSP_FRAME_SAMPLES * sizeof(int16_t));
+        if (n_out > 0u) {
+            memcpy(&s_rsp_pay[10], s_out_pcm, (size_t)n_out * sizeof(int16_t));
+        }
 
-        uint16_t n = dsp_build_rsp(s_tx_buf, DSP_RSP_FRAME_OUT, s_rsp_pay, (uint16_t)(10u + DSP_FRAME_SAMPLES * 2u));
+        uint16_t n = dsp_build_rsp(s_tx_buf, DSP_RSP_FRAME_OUT, s_rsp_pay, (uint16_t)(10u + n_out * 2u));
         uart_tx_send_dma(n);
 
         if ((s_frame_count & 63u) == 1u) {

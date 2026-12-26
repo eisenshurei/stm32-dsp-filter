@@ -1,9 +1,13 @@
-﻿mode_id,short_name,desc,frames,samples,hil_wall_s,cyc_per_frame_mean,cyc_per_frame_p99,cyc_per_frame_max,cyc_per_sample_mean,cyc_per_sample_max,us_per_sample,cpu_pct_48k_mean,cpu_pct_48k_max,realtime_48k_ok,sat_cnt,crc_errs,bit_exact_max_lsb_diff,drop_3260hz_db,snr_aligned_db,sqnr_vs_f64_db,wav_file
-0,BYPASS,Pass-through Loopback,2843,363904,32.31,2934.0,2934.0,2934,22.92,22.92,0.318,1.53,1.53,True,0,0,0,0.0,16.0,,hw_mode0_bypass.wav
-1,IIR_BS_F32,8-ord Bandstop IIR (float32),2843,363904,48.76,404464.4,405854.6,406348,3159.88,3174.59,43.887,210.66,211.64,False,0,0,,108.49,11.48,79.36,hw_mode1_iir_bs_f32.wav
-2,IIR_BS_Q31,8-ord Bandstop IIR (Q31 DF-I),2843,363904,34.38,40726.8,40734.0,40760,318.18,318.44,4.419,21.21,21.23,True,0,0,0,109.54,11.48,79.36,hw_mode2_iir_bs_q31.wav
-3,IIR_BS_Q15,8-ord Bandstop IIR (Q15 ctrl),2843,363904,33.68,23924.0,23924.0,23924,186.91,186.91,2.596,12.46,12.46,True,0,0,0,87.45,11.48,54.23,hw_mode3_iir_bs_q15.wav
-4,IIR_LP_Q31,23-ord Lowpass IIR (Q31 12-SOS),2843,363904,37.3,114152.5,114186.0,114186,891.82,892.08,12.386,59.45,59.47,True,0,0,0,46.41,7.58,78.74,hw_mode4_iir_lp_q31.wav
-5,FIR_LP_Q15,241-tap Lowpass FIR (Q15 sym),2843,363904,42.65,250038.0,250038.0,250038,1953.42,1953.42,27.131,130.23,130.23,False,0,0,0,55.86,8.8,75.21,hw_mode5_fir_lp_q15.wav
-6,FIR_LP_F32,241-tap Lowpass FIR (float32),200,25600,13.39,3936997.9,3963225.4,3964016,30757.8,30968.88,427.192,2050.52,2064.59,False,0,0,,52.68,7.78,82.71,
-7,FIR_BS_Q15,529-tap Bandstop FIR (Q15 sym),2843,363904,54.08,541498.0,541498.0,541524,4230.45,4230.66,58.756,282.03,282.04,False,0,0,0,59.07,23.09,73.03,hw_mode7_fir_bs_q15.wav
+﻿mode_id,short_name,desc,fs_out_hz,frames,samples_in,samples_out,hil_wall_s,cyc_per_frame_mean,cyc_per_frame_p99,cyc_per_frame_max,cyc_per_sample_mean,cyc_per_sample_max,us_per_sample,cpu_pct_48k_mean,cpu_pct_48k_max,realtime_48k_ok,sat_cnt,crc_errs,bit_exact_max_lsb_diff,drop_3260hz_db,snr_aligned_db,sqnr_vs_f64_db,wav_file
+0,BYPASS,Pass-through Loopback,48000,2843,363904,363904,32.06,2966.0,2966.0,2966,23.17,23.17,0.322,1.54,1.54,True,0,0,0,0.0,16.0,,hw_mode0_bypass.wav
+1,IIR_BS_F32,8-ord Bandstop IIR (float32),48000,2843,363904,363904,48.14,401881.3,403159.2,403580,3139.7,3152.97,43.607,209.31,210.2,False,0,0,,108.49,11.48,79.36,hw_mode1_iir_bs_f32.wav
+2,IIR_BS_Q31,"8-ord Bandstop IIR (Q31 DF-I, hand)",48000,2843,363904,363904,33.93,43286.8,43294.0,43294,338.18,338.23,4.697,22.55,22.55,True,0,0,0,109.54,11.48,79.36,hw_mode2_iir_bs_q31.wav
+3,IIR_BS_Q15,8-ord Bandstop IIR (Q15 ctrl),48000,2843,363904,363904,33.02,23946.0,23946.0,23972,187.08,187.28,2.598,12.47,12.49,True,0,0,0,87.45,11.48,54.23,hw_mode3_iir_bs_q15.wav
+4,IIR_LP_Q31,23-ord Lowpass IIR (Q31 12-SOS),48000,2843,363904,363904,36.94,121796.1,121830.0,121830,951.53,951.8,13.216,63.44,63.45,True,0,0,0,46.41,7.58,78.74,hw_mode4_iir_lp_q31.wav
+5,FIR_LP_Q15,"241-tap Lowpass FIR (Q15 sym, hand)",48000,2843,363904,363904,42.12,249554.0,249554.0,249554,1949.64,1949.64,27.078,129.98,129.98,False,0,0,0,55.86,8.8,75.21,hw_mode5_fir_lp_q15.wav
+6,FIR_LP_F32,241-tap Lowpass FIR (float32),48000,200,25600,25600,13.63,4044781.1,4071046.5,4071756,31599.85,31810.59,438.887,2106.66,2120.71,False,0,0,,52.68,7.78,82.71,
+7,FIR_BS_Q15,"529-tap Bandstop FIR (Q15 sym, 48k)",48000,2843,363904,363904,54.17,541008.0,541008.0,541034,4226.63,4226.83,58.703,281.78,281.79,False,0,0,0,59.07,23.09,73.03,hw_mode7_fir_bs_q15.wav
+8,CMSIS_IIR_Q31,8-ord Bandstop IIR (CMSIS-DSP Q31),48000,2843,363904,363904,33.74,37414.8,37422.0,37422,292.3,292.36,4.06,19.49,19.49,True,0,0,0,109.56,11.48,79.36,
+9,CMSIS_FIR_Q15,241-tap Lowpass FIR (CMSIS-DSP fast15),48000,2843,363904,363904,52.29,499656.0,499656.0,499682,3903.56,3903.77,54.216,260.24,260.25,False,0,0,0,55.85,8.8,71.55,
+10,DEC3_FIRLP241,48k->16k Decim3 + 241t LP FIR (Q15),16000,2888,363888,121296,31.26,111914.0,111914.0,111914,888.21,888.21,12.336,59.21,59.21,True,0,0,0,70.64,12.3,73.49,hw_mode10_dec3_firlp241.wav
+11,DEC3_FIRBS177,48k->16k Decim3 + 177t BS FIR (Q15),16000,2888,363888,121296,30.44,89804.0,89804.0,89830,712.73,712.94,9.899,47.52,47.53,True,0,0,0,58.62,22.78,72.12,hw_mode11_dec3_firbs177.wav

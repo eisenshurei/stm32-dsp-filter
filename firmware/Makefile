@@ -15,12 +15,13 @@ PYOCD_PACK   ?=
 PYOCD_FLAGS  := $(if $(PYOCD_PACK),--pack $(PYOCD_PACK),)
 
 CPU     := -mcpu=cortex-m3 -mthumb
-DEFS    := -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000
+DEFS    := -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 -DDISABLEFLOAT16
 
 INCLUDES := \
 	-Iinc \
 	-Ilib/CMSIS/CoreSupport \
 	-Ilib/CMSIS/DeviceSupport \
+	-Ilib/CMSIS_DSP/Include \
 	-Ilib/STM32F10x_StdPeriph_Driver/inc
 
 C_SOURCES := \
@@ -30,6 +31,10 @@ C_SOURCES := \
 	src/dsp_protocol.c \
 	src/dsp_kernels.c \
 	src/oled_i2c.c \
+	lib/CMSIS_DSP/Source/FilteringFunctions/arm_biquad_cascade_df1_init_q31.c \
+	lib/CMSIS_DSP/Source/FilteringFunctions/arm_biquad_cascade_df1_q31.c \
+	lib/CMSIS_DSP/Source/FilteringFunctions/arm_fir_init_q15.c \
+	lib/CMSIS_DSP/Source/FilteringFunctions/arm_fir_fast_q15.c \
 	lib/CMSIS/CoreSupport/core_cm3.c \
 	lib/CMSIS/DeviceSupport/system_stm32f10x.c \
 	lib/STM32F10x_StdPeriph_Driver/src/misc.c \

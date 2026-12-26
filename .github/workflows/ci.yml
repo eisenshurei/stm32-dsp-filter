@@ -34,12 +34,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile and run C11 DSP + Protocol boundary suite
+      - name: Compile and run C11 DSP + Protocol + CMSIS-DSP boundary suite
         run: |
           gcc -O2 -g -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -DDISABLEFLOAT16 \
             -Ifirmware/inc \
+            -Ifirmware/lib/CMSIS_DSP/Include \
             firmware/src/dsp_kernels.c \
             firmware/src/dsp_protocol.c \
+            firmware/lib/CMSIS_DSP/Source/FilteringFunctions/arm_biquad_cascade_df1_init_q31.c \
+            firmware/lib/CMSIS_DSP/Source/FilteringFunctions/arm_biquad_cascade_df1_q31.c \
+            firmware/lib/CMSIS_DSP/Source/FilteringFunctions/arm_fir_init_q15.c \
+            firmware/lib/CMSIS_DSP/Source/FilteringFunctions/arm_fir_fast_q15.c \
             host/tests/test_kernels_and_proto.c \
             -lm -o test_dsp_c11
           ./test_dsp_c11
