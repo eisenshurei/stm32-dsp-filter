@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  firmware-build:
+    name: Build STM32F103 Firmware (ARM GCC -Werror)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM GCC toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make
+
+      - name: Compile firmware (zero warnings enforced)
+        working-directory: firmware
+        run: |
+          arm-none-eabi-gcc --version
+          make clean
+          make
+          ls -lh build/stm32-dsp-filter.elf build/stm32-dsp-filter.hex build/stm32-dsp-filter.bin
+
+  native-c-boundary-tests:
+    name: Native C11 Boundary & Fault-Injection Tests (ASan/UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and run C11 DSP + Protocol boundary suite
+        run: |
+          gcc -O2 -g -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -Ifirmware/inc \
+            firmware/src/dsp_kernels.c \
+            firmware/src/dsp_protocol.c \
+            host/tests/test_kernels_and_proto.c \
+            -lm -o test_dsp_c11
+          ./test_dsp_c11
+
+  host-python-tests:
+    name: Host Python Header-Sync & Bit-Exact Regression Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install host dependencies
+        working-directory: host
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python unit tests
+        working-directory: host
+        run: python -m unittest discover -s tests -v

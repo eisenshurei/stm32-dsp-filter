@@ -1,0 +1,21 @@
+# Build outputs
+firmware/build/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+test_dsp_c11
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Working binary intermediates
+*.f64
+tmp/
+.DS_Store
+Thumbs.db

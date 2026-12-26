@@ -1,0 +1,9 @@
+﻿mode_id,short_name,desc,frames,samples,hil_wall_s,cyc_per_frame_mean,cyc_per_frame_p99,cyc_per_frame_max,cyc_per_sample_mean,cyc_per_sample_max,us_per_sample,cpu_pct_48k_mean,cpu_pct_48k_max,realtime_48k_ok,sat_cnt,crc_errs,bit_exact_max_lsb_diff,drop_3260hz_db,snr_aligned_db,sqnr_vs_f64_db,wav_file
+0,BYPASS,Pass-through Loopback,2843,363904,32.31,2934.0,2934.0,2934,22.92,22.92,0.318,1.53,1.53,True,0,0,0,0.0,16.0,,hw_mode0_bypass.wav
+1,IIR_BS_F32,8-ord Bandstop IIR (float32),2843,363904,48.76,404464.4,405854.6,406348,3159.88,3174.59,43.887,210.66,211.64,False,0,0,,108.49,11.48,79.36,hw_mode1_iir_bs_f32.wav
+2,IIR_BS_Q31,8-ord Bandstop IIR (Q31 DF-I),2843,363904,34.38,40726.8,40734.0,40760,318.18,318.44,4.419,21.21,21.23,True,0,0,0,109.54,11.48,79.36,hw_mode2_iir_bs_q31.wav
+3,IIR_BS_Q15,8-ord Bandstop IIR (Q15 ctrl),2843,363904,33.68,23924.0,23924.0,23924,186.91,186.91,2.596,12.46,12.46,True,0,0,0,87.45,11.48,54.23,hw_mode3_iir_bs_q15.wav
+4,IIR_LP_Q31,23-ord Lowpass IIR (Q31 12-SOS),2843,363904,37.3,114152.5,114186.0,114186,891.82,892.08,12.386,59.45,59.47,True,0,0,0,46.41,7.58,78.74,hw_mode4_iir_lp_q31.wav
+5,FIR_LP_Q15,241-tap Lowpass FIR (Q15 sym),2843,363904,42.65,250038.0,250038.0,250038,1953.42,1953.42,27.131,130.23,130.23,False,0,0,0,55.86,8.8,75.21,hw_mode5_fir_lp_q15.wav
+6,FIR_LP_F32,241-tap Lowpass FIR (float32),200,25600,13.39,3936997.9,3963225.4,3964016,30757.8,30968.88,427.192,2050.52,2064.59,False,0,0,,52.68,7.78,82.71,
+7,FIR_BS_Q15,529-tap Bandstop FIR (Q15 sym),2843,363904,54.08,541498.0,541498.0,541524,4230.45,4230.66,58.756,282.03,282.04,False,0,0,0,59.07,23.09,73.03,hw_mode7_fir_bs_q15.wav
